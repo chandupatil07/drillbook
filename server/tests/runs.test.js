@@ -69,6 +69,35 @@ describe('runs', () => {
     expect(after.steps.map((s) => s.title)).toEqual(['Freeze writes', 'Tell support']);
   });
 
+  it('tells the next run how each step went last time', async () => {
+    const { book, resolve } = await begin();
+    await resolve(owner, 0, { outcome: 'failed', note: 'Command was renamed' });
+    await resolve(member, 1, { outcome: 'workaround', note: 'Phoned them instead' });
+
+    const next = (await owner.agent.post('/api/runs').send({ runbookId: book.id, kind: 'incident' })).body;
+    const current = (await owner.agent.get(`/api/runbooks/${next.runbook}`)).body;
+    const identity = ({ key, fingerprint }) => ({ key, fingerprint });
+    expect(next.steps.map(identity)).toEqual(current.steps.map(identity));
+    expect(current.health.steps).toMatchObject([
+      { key: next.steps[0].key, openIssue: { outcome: 'failed', note: 'Command was renamed' } },
+      { key: next.steps[1].key, openIssue: { outcome: 'workaround', note: 'Phoned them instead' } },
+    ]);
+  });
+
+  it('shows by fingerprint which steps were reworded during a run', async () => {
+    const { book, run } = await begin();
+    const steps = [{ ...book.steps[0], command: 'ops lock' }, book.steps[1]];
+    const edit = await owner.agent.put(`/api/runbooks/${book.id}`).send({ ...sampleRunbook, steps, baseVersion: 1 });
+    expect(edit.status).toBe(200);
+
+    const active = (await owner.agent.get(`/api/runs/${run.id}`)).body;
+    const current = (await owner.agent.get(`/api/runbooks/${book.id}`)).body;
+    expect(active.status).toBe('active');
+    expect(current.steps.map((s) => s.key)).toEqual(active.steps.map((s) => s.key));
+    expect(current.steps[0].fingerprint).not.toBe(active.steps[0].fingerprint);
+    expect(current.steps[1].fingerprint).toBe(active.steps[1].fingerprint);
+  });
+
   it('is invisible to other workspaces', async () => {
     const { run, resolve } = await begin();
     for (const path of ['', '/events', '/report']) {

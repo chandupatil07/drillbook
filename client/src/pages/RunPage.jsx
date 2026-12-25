@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Command, CopyButton, ErrorNote, Field, Loaded, OutcomeTag } from '../components/ui.jsx';
 import { api } from '../lib/api.js';
-import { clock, dayTime, duration, plural } from '../lib/format.js';
+import { OUTCOME, clock, dayTime, duration, plural } from '../lib/format.js';
 import { useAction, useResource, useTitle } from '../lib/hooks.js';
 
 function Timer({ start, end }) {
@@ -60,7 +60,15 @@ function RecordOutcome({ step, onRecord, busy, error }) {
   );
 }
 
-function RunStep({ step, isNext, canRecord, onChange, runId }) {
+/** Open issues by step key, leaving out steps reworded since this run copied them. */
+function openIssues(run, book) {
+  if (!book) return new Map(); // still loading or failed: the run works without warnings
+  const current = new Map(book.steps.map((s) => [s.key, s.fingerprint]));
+  const issues = new Map(book.health.steps.map((s) => [s.key, s.openIssue]));
+  return new Map(run.steps.filter((s) => current.get(s.key) === s.fingerprint).map((s) => [s.key, issues.get(s.key)]));
+}
+
+function RunStep({ step, issue, isNext, canRecord, onChange, runId }) {
   const [open, setOpen] = useState(false);
   const record = useAction(async (key, outcome, note) => onChange(await api.post(`/runs/${runId}/steps/${key}`, { outcome, note })));
   const pending = step.outcome === 'pending';
@@ -77,6 +85,7 @@ function RunStep({ step, isNext, canRecord, onChange, runId }) {
       </div>
       {expanded && (
         <>
+          {issue && <p className="issue"><strong>{OUTCOME[issue.outcome]} last time:</strong> {issue.note}</p>}
           {step.instruction && <p className="prewrap">{step.instruction}</p>}
           <Command>{step.command}</Command>
           <RecordOutcome step={step} onRecord={record.run} busy={record.busy} error={record.error} />
@@ -111,6 +120,7 @@ function EndRun({ run, onChange }) {
 function RunView({ run, setRun }) {
   const active = run.status === 'active';
   const connected = useLiveRun(run.id, active, setRun);
+  const issues = openIssues(run, useResource(`/runbooks/${run.runbook}`).data);
   const next = run.steps.find((s) => s.outcome === 'pending');
   const done = run.steps.filter((s) => s.outcome !== 'pending').length;
   const problems = run.steps.filter((s) => s.outcome === 'failed' || s.outcome === 'workaround').length;
@@ -160,7 +170,7 @@ function RunView({ run, setRun }) {
 
       <ol className="run-steps">
         {run.steps.map((step) => (
-          <RunStep key={step.key} step={step} runId={run.id} isNext={step === next} canRecord={active} onChange={setRun} />
+          <RunStep key={step.key} step={step} issue={issues.get(step.key)} runId={run.id} isNext={step === next} canRecord={active} onChange={setRun} />
         ))}
       </ol>
       {active && <EndRun run={run} onChange={setRun} />}
