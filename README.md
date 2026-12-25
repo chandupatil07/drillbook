@@ -14,6 +14,7 @@ Drillbook makes that visible. Teams practise runbooks as drills or follow them i
 - **Proof tied to wording.** Rewriting a step's instruction or command clears its proof, because nobody has tried the new version. Fixing a title does not.
 - **Live runs.** Several people can work through the same incident, and each sees the others' progress immediately. If two people record the same step, only the first is accepted.
 - **Problems lead to fixes.** A failed step needs a note. The note stays beside the step, including in the editor, until the step is rewritten or works again.
+- **Warnings during a run.** If a step went wrong last time, the note appears when someone reaches it again.
 - **Safe editing.** If someone saved while you were editing, your save is refused rather than overwriting theirs. Older versions are kept.
 - **Incident report.** Copy a finished run as Markdown for a postmortem.
 - **Teams.** Separate workspaces, invite codes, and owner and member roles.
