@@ -104,8 +104,29 @@ client/src
 
 ### Code0
 
-_To be completed from the notes in [docs/CODE0_LOG.md](docs/CODE0_LOG.md)._
+I used the Code0 VS Code extension for three development activities.
+
+**1. Adding a feature: warnings during a run**
+- **How Code0 helped:** it changed the run page so that a step shows what went wrong last time, and hides the warning if the step has been reworded since. It also added two API tests.
+- **What I verified:** I started a drill, opened the step that had failed before, and saw the correct warning.
+- **Outcome:** the feature works. The warning itself has no automated test, because the client has no test runner.
+
+![Warning on a step that failed last time](docs/screenshots/warning.png)
+
+**2. Writing tests: the Markdown report**
+- **How Code0 helped:** it wrote seven tests, covering finished and active runs, special characters in notes, and rounding of minutes.
+- **What I verified:** I ran the full suite, and all 43 tests passed.
+- **Outcome:** the report code is now tested directly. The tests found no bugs.
+
+**3. Understanding the code: simultaneous step results**
+- **How Code0 helped:** it explained how `resolveStep` stops two people from recording the same step, and why a find followed by a save would not be safe.
+- **What I verified:** the test suite includes a case where two people record the same step at once, and only one is accepted.
+- **Outcome:** no change was needed.
+
+**What I learned about prompting it:** Code0 took my first mention of "Task 3" to mean tests for the new warning, not for the report. Naming the exact file and cases to cover in the next prompt gave the right result.
+
+The same activities are in [docs/CODE0_LOG.md](docs/CODE0_LOG.md).
 
 ### Other AI tools
 
-The first version of the application was built with Claude Code.
+I used Claude Code to build the first version of the application, review the changes made with Code0, and help write this documentation.
