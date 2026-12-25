@@ -154,7 +154,7 @@ a.row:focus-visible { outline-offset: -3px; }
 .history { display: grid; gap: 1rem; font-size: 0.95rem; margin-bottom: 1.5rem; overflow-wrap: anywhere; }
 
 .editor { max-width: 46rem; }
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; }
 .step-editor { display: grid; gap: 1rem; margin-bottom: 1rem; }
 .form-end { margin-top: 1.5rem; }
 
